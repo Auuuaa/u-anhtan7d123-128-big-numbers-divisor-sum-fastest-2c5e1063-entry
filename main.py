@@ -107,14 +107,15 @@ def sigma(x):
                 return total
     if n == 1:
         return total
-    # Leftover with no factor below 1000: split until every part is prime.
+    # Leftover (no factor < 1000): split until every part is prime.
     factors = {}
     stack = [n]
+    prime, split = is_prime, rho  # locals, not global lookups
     while stack:
         m = stack.pop()
         if m == 1:
             continue
-        if is_prime(m):
+        if prime(m):
             factors[m] = factors.get(m, 0) + 1
             continue
         root = isqrt(m)
@@ -122,7 +123,7 @@ def sigma(x):
             stack.append(root)
             stack.append(root)
             continue
-        d = rho(m)
+        d = split(m)
         stack.append(d)
         stack.append(m // d)
     for p, e in factors.items():
@@ -135,13 +136,14 @@ def solve(data):
     if not numbers:
         return ""
     count = int(numbers[0])
-    cache = {}
+    cache = {}  # repeated inputs are factored only once
+    get, compute = cache.get, sigma
     lines = []
     for token in numbers[1 : 1 + count]:
         x = int(token)
-        value = cache.get(x)
+        value = get(x)
         if value is None:
-            value = cache[x] = sigma(x)
+            value = cache[x] = compute(x)
         lines.append(str(value))
     return "\n".join(lines) + "\n" if lines else ""
 
